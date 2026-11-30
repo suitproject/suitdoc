@@ -6,7 +6,7 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'SUIT Data on PRADAN'
+project = 'SUIT Data Guide'
 copyright = '2024, Rahul G'
 author = 'Rahul G'
 release = 'V1.0'
