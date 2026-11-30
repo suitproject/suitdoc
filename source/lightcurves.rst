@@ -679,13 +679,18 @@ Finding the peak frame
 .. note::
 
    This step is not in the workshop notebook. It shows how the peak frame
-   (``j = 24`` below) can be found instead of picked by eye. Paste the cell
-   into the notebook just before the contour cell.
+   (``j = 24`` below) can be found instead of picked by eye. Paste the two
+   cells into the notebook just before the contour cell.
+
+Use the **NB03 (Mg II k)** data for this, that is the co-aligned NB03
+sequence ``coaligned_maps2``. The flare is brightest and has the highest
+contrast in NB03, and the flare mask below is also made from NB03, so the
+peak frame must come from the same filter.
 
 To find the frame where the flare is brightest:
 
-1. Draw a rectangular box that covers the whole flare region. Check it on a
-   few frames, because the flare ribbons can move and grow.
+1. Draw a rectangular box with the mouse that covers the whole flare
+   region.
 2. In every frame, add up the intensity of all pixels inside the box.
 3. Plot this sum against frame number. The frame with the highest value is
    the peak frame.
@@ -695,20 +700,95 @@ box adds quiet-Sun intensity that does not change, which flattens the
 curve. Use the co-aligned sequence, so the box stays on the same part of
 the Sun in every frame.
 
+Step 1: select the box
+^^^^^^^^^^^^^^^^^^^^^^
+
+The next cell shows, for each pixel, its brightest value over all frames.
+This way every part of the flare is visible at once, even if the flare
+ribbons move or grow over time. Select the box with matplotlib's
+``RectangleSelector``: **press the left mouse button at one corner of the
+flare region, drag to the opposite corner and release.** A red box appears.
+You can drag the box to move it, or drag its handles to resize it, until
+you run the next cell. As with the other selections, this needs an
+interactive plotting window (see :ref:`analysis-setup`).
+
 .. code-block:: python
 
-   def find_peak_frame(map_sequence, x1, y1, x2, y2):
+   from matplotlib.widgets import RectangleSelector
+   
+   def select_flare_box(map_sequence):
+       """
+       Show the brightest value of each pixel over all frames, and let the
+       user drag a box around the flare region with the mouse.
+   
+       The box corners are stored in the returned dictionary as
+       box['x1'], box['y1'] (bottom left) and box['x2'], box['y2'] (top right).
+       The box can be moved or resized until the next cell is run.
+       """
+       max_image = np.max([smap.data for smap in map_sequence], axis=0)
+       box = {}
+   
+       fig, ax = plt.subplots()
+       ax.imshow(max_image, origin='lower')
+       ax.set_title('Drag a box around the flare region', fontweight='bold')
+   
+       def onselect(eclick, erelease):
+           box['x1'], box['x2'] = sorted([int(eclick.xdata), int(erelease.xdata)])
+           box['y1'], box['y2'] = sorted([int(eclick.ydata), int(erelease.ydata)])
+           print(f"Box: x {box['x1']}-{box['x2']}, y {box['y1']}-{box['y2']}. "
+                 "Run find_peak_frame()")
+   
+       # keep a reference to the selector, otherwise it stops responding
+       box['selector'] = RectangleSelector(ax, onselect, interactive=True,
+                                           useblit=True, button=[1],
+                                           props=dict(edgecolor='red', fill=False, lw=2))
+       plt.show()
+       return box
+   
+   box = select_flare_box(coaligned_maps2)
+
+.. py:function:: select_flare_box(map_sequence)
+
+   :param map_sequence: Co-aligned NB03 ``MapSequence``
+                        (``coaligned_maps2``).
+   :returns: ``box``, a dictionary that holds the box corners ``x1``,
+             ``y1``, ``x2``, ``y2`` (pixels) once a box has been drawn.
+
+After drawing the box, the cell prints its corners:
+
+.. code-block:: text
+
+   Box: x 100-400, y 0-220. Run find_peak_frame()
+
+.. figure:: workshop/lcurve_peak_box.png
+   :alt: Brightest value of each NB03 pixel over all frames, with the
+         selected box around the flare
+   :width: 70%
+
+   Box selection on the brightest value of each NB03 pixel over all
+   frames. The handles on the box can be dragged to adjust it.
+
+Step 2: find the peak frame
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. code-block:: python
+
+   def find_peak_frame(map_sequence, box):
        """
        Find the frame where the flare is brightest.
-
-       Sums the data inside the pixel box [x1:x2, y1:y2] in every frame,
-       plots the box on the brightest frame and the summed intensity
-       against frame index, and returns the index of the brightest frame.
+   
+       Sums the data inside the selected box in every frame, plots the box
+       on the brightest frame and the summed intensity against frame index,
+       and returns the index of the brightest frame.
        """
+       if 'x1' not in box:
+           raise RuntimeError("Box not yet selected.")
+       x1, y1, x2, y2 = box['x1'], box['y1'], box['x2'], box['y2']
+   
        box_lc = [np.sum(smap.data[y1:y2, x1:x2]) for smap in map_sequence]
        peak = int(np.argmax(box_lc))
        time = map_sequence[peak].meta['DHOBT_DT'].split('.')[0]
-
+   
        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5))
        ax1.imshow(map_sequence[peak].data, origin='lower')
        ax1.add_patch(patches.Rectangle((x1, y1), x2 - x1, y2 - y1,
@@ -723,18 +803,18 @@ the Sun in every frame.
        fig.tight_layout()
        plt.show()
        return peak
-
-   peak = find_peak_frame(coaligned_maps2, x1=100, y1=0, x2=400, y2=220)
+   
+   peak = find_peak_frame(coaligned_maps2, box)
    print(f'Peak frame: {peak}')
 
-.. py:function:: find_peak_frame(map_sequence, x1, y1, x2, y2)
+.. py:function:: find_peak_frame(map_sequence, box)
 
-   :param map_sequence: Co-aligned ``MapSequence`` (here NB03,
-                        ``coaligned_maps2``).
-   :param int x1, y1: Pixel coordinates of the bottom-left corner of the
-                      box.
-   :param int x2, y2: Pixel coordinates of the top-right corner of the box.
+   :param map_sequence: Co-aligned NB03 ``MapSequence``
+                        (``coaligned_maps2``).
+   :param dict box: The box returned by :py:func:`select_flare_box`.
    :returns: Index of the frame with the highest summed intensity.
+   :raises RuntimeError: ``"Box not yet selected."`` if no box has been
+                         drawn.
 
 Output:
 
@@ -747,13 +827,14 @@ Output:
          intensity in the box against frame index, peaking at frame 24.
    :width: 100%
 
-   Left: the box (x 100–400, y 0–220 pixels) around the flare on NB03.
-   Right: summed intensity in the box. The flare rises sharply after frame
-   18 and peaks at frame 24 (22:29:07 UT), the frame used below.
+   Left: the selected box on the peak frame. Right: summed NB03 intensity
+   in the box. The flare rises sharply after frame 18 and peaks at frame 24
+   (22:29:07 UT), the frame used below.
 
-To find the box corners, show any frame with ``plt.imshow(coaligned_maps2[24].data,
-origin='lower')`` and read the pixel coordinates from the axes. You can
-then write ``j = peak`` in the next cell instead of ``j = 24``.
+If the curve has no clear peak, or the peak is at the first or last frame,
+the box probably misses part of the flare: run the two cells again and draw
+a different box. You can then write ``j = peak`` in the next cell instead
+of ``j = 24``.
 
 Making the mask
 ---------------
