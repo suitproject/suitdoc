@@ -356,18 +356,9 @@ Reference: search parameters
 Filter wavelengths
 ------------------
 
-**Why this table is needed.** The SUIT data headers, and the PRADAN search
-field ``WavelengthInAngstrom``, record each filter by its central
-wavelength in ångström. To search by wavelength you must enter exactly the
-value recorded for that filter. These values are listed below, and they are
-the correct values to use. A value rounded differently, or given in
-nanometres (for example ``279.6`` for NB03), will not match.
-
-The same filters are described on the :doc:`home page <index>` with their
-central wavelength in nanometres and their bandpass. That table explains
-the filters; this one gives the values to type into the search and to
-compare with the headers. To search for a single filter, ``FilterName``
-(for example ``FilterName`` ``Equals`` ``NB03``) is usually simpler.
+The SUIT data headers, and the PRADAN search field
+``WavelengthInAngstrom``, give each filter's central wavelength in
+ångström. Use these values when searching by wavelength.
 
 .. list-table::
    :header-rows: 1
@@ -410,20 +401,3 @@ compare with the headers. To search for a single filter, ``FilterName``
      - 3400
      - 340
 
-In Python, the same values as a dictionary:
-
-.. code-block:: python
-
-   wave_dict = {
-           'NB01': 2140,
-           'NB02': 2767,
-           'NB03': 2796,
-           'NB04': 2803,
-           'NB05': 2832,
-           'NB06': 3000,
-           'NB07': 3880,
-           'NB08': 3968.5,
-           'BB01': 2200,
-           'BB02': 2770,
-           'BB03': 3400,
-           }
