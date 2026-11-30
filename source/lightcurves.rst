@@ -76,8 +76,9 @@ Run the cells in order. You are asked to click on the images four times:
 Environment setup
 =================
 
-These cells are the same as in :ref:`coalignment`. The first finds the
-repository root (cloning it in Colab) and adds it to ``sys.path``:
+These cells are the same as in :ref:`coalignment`. The first finds the top
+folder of the repository, ``ROOT``, where ``workshop_setup.py`` and the data
+folders are located:
 
 .. code-block:: python
 
@@ -125,6 +126,14 @@ repository root (cloning it in Colab) and adds it to ``sys.path``:
        0,
        str(ROOT),
    )
+
+In Google Colab (``IN_COLAB`` is ``True``) the cell clones the repository
+if it is not already there. On your own computer it starts from the current
+directory and moves up one folder at a time until it reaches
+``SUIT_solar_workshops``; if it reaches the top of the file system first, it
+raises ``RuntimeError: Please run inside SUIT_solar_workshops``. Finally it
+adds ``ROOT`` to ``sys.path`` so that ``workshop_setup`` can be imported.
+See :ref:`coalignment` for a step-by-step explanation.
 
 The second calls ``setup_workshop`` (see :ref:`analysis-setup`):
 
@@ -195,7 +204,7 @@ same as in :ref:`coalignment`.
        for smap in tqdm(map_sequence):
            esf = (smap.meta['cmd_expt'])/1e3 #exposure scaling factor. The header exp. time is saved in ms
            data = smap.data/esf   
-           data[data<0] = 0
+           data[data<0] = 0 #removing the negative off-disk values
            smap.meta['cmd_expt'] = 1000 #changing the exposure to 1 sec
            mod_rois.append(Map(data,smap.meta))
        mod_rois = Map(mod_rois,sequence=True)
@@ -663,6 +672,91 @@ Flare mask
 Take a 60% contour at the peak of the flare in the NB03 filter. Here the
 peak is around NB03 frame 24. You can choose a different frame, but the
 light curves will change.
+
+Finding the peak frame
+----------------------
+
+.. note::
+
+   This step is not in the workshop notebook. It shows how the peak frame
+   (``j = 24`` below) can be found instead of picked by eye. Paste the cell
+   into the notebook just before the contour cell.
+
+To find the frame where the flare is brightest:
+
+1. Draw a rectangular box that covers the whole flare region. Check it on a
+   few frames, because the flare ribbons can move and grow.
+2. In every frame, add up the intensity of all pixels inside the box.
+3. Plot this sum against frame number. The frame with the highest value is
+   the peak frame.
+
+The box must enclose all the flare emission, but not much more. A bigger
+box adds quiet-Sun intensity that does not change, which flattens the
+curve. Use the co-aligned sequence, so the box stays on the same part of
+the Sun in every frame.
+
+.. code-block:: python
+
+   def find_peak_frame(map_sequence, x1, y1, x2, y2):
+       """
+       Find the frame where the flare is brightest.
+
+       Sums the data inside the pixel box [x1:x2, y1:y2] in every frame,
+       plots the box on the brightest frame and the summed intensity
+       against frame index, and returns the index of the brightest frame.
+       """
+       box_lc = [np.sum(smap.data[y1:y2, x1:x2]) for smap in map_sequence]
+       peak = int(np.argmax(box_lc))
+       time = map_sequence[peak].meta['DHOBT_DT'].split('.')[0]
+
+       fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5))
+       ax1.imshow(map_sequence[peak].data, origin='lower')
+       ax1.add_patch(patches.Rectangle((x1, y1), x2 - x1, y2 - y1,
+                                       fill=False, lw=2, color='red'))
+       ax1.set_title(f'Frame {peak} at {time}', fontweight='bold')
+       ax2.plot(box_lc, marker='.')
+       ax2.axvline(peak, color='r', ls='--', label=f'Peak: frame {peak}')
+       ax2.set_xlabel('Frame index')
+       ax2.set_ylabel('Summed intensity in the box')
+       ax2.set_title('Intensity in the box', fontweight='bold')
+       ax2.legend(frameon=False)
+       fig.tight_layout()
+       plt.show()
+       return peak
+
+   peak = find_peak_frame(coaligned_maps2, x1=100, y1=0, x2=400, y2=220)
+   print(f'Peak frame: {peak}')
+
+.. py:function:: find_peak_frame(map_sequence, x1, y1, x2, y2)
+
+   :param map_sequence: Co-aligned ``MapSequence`` (here NB03,
+                        ``coaligned_maps2``).
+   :param int x1, y1: Pixel coordinates of the bottom-left corner of the
+                      box.
+   :param int x2, y2: Pixel coordinates of the top-right corner of the box.
+   :returns: Index of the frame with the highest summed intensity.
+
+Output:
+
+.. code-block:: text
+
+   Peak frame: 24
+
+.. figure:: workshop/lcurve_peak_frame.png
+   :alt: Left: NB03 frame 24 with the box around the flare. Right: summed
+         intensity in the box against frame index, peaking at frame 24.
+   :width: 100%
+
+   Left: the box (x 100–400, y 0–220 pixels) around the flare on NB03.
+   Right: summed intensity in the box. The flare rises sharply after frame
+   18 and peaks at frame 24 (22:29:07 UT), the frame used below.
+
+To find the box corners, show any frame with ``plt.imshow(coaligned_maps2[24].data,
+origin='lower')`` and read the pixel coordinates from the axes. You can
+then write ``j = peak`` in the next cell instead of ``j = 24``.
+
+Making the mask
+---------------
 
 .. code-block:: python
 

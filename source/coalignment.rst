@@ -72,10 +72,9 @@ The first two cells set up the environment and download the data needed.
 You do not need to follow them in detail; the analysis starts in
 :ref:`coalign-imports`.
 
-The first cell finds the repository root. In Google Colab it clones the
-repository; on a local machine it walks up from the current directory until
-it reaches ``SUIT_solar_workshops``, and raises an error if it cannot. The
-root is then added to ``sys.path``.
+The first cell finds the top folder of the repository, called ``ROOT``.
+The notebook needs it because the helper module ``workshop_setup.py`` and
+the data folders are located relative to that folder.
 
 .. code-block:: python
 
@@ -123,6 +122,31 @@ root is then added to ``sys.path``.
        0,
        str(ROOT),
    )
+
+What the cell does, step by step:
+
+1. **Detect Colab.** ``IN_COLAB`` is ``True`` when the module
+   ``google.colab`` is loaded, which only happens inside Google Colab.
+2. **In Colab**, the notebook starts in an empty machine, so the
+   repository is not there yet. If the folder ``SUIT_solar_workshops`` does
+   not exist, the cell runs ``git clone`` to download it. ``ROOT`` is set to
+   the full path of the cloned folder.
+3. **On your own computer**, the cell starts from the current working
+   directory (normally ``workshops/USO_Vikram_2026_Oct/notebooks/``) and
+   moves up one parent folder at a time until it reaches a folder named
+   ``SUIT_solar_workshops``. That folder becomes ``ROOT``.
+4. If it reaches the top of the file system (``ROOT.parent == ROOT``)
+   without finding that folder, it stops with
+   ``RuntimeError: Please run inside SUIT_solar_workshops``. To fix this,
+   start Jupyter from inside the cloned repository, and do not rename the
+   ``SUIT_solar_workshops`` folder.
+5. **Add ``ROOT`` to the import path.** ``sys.path.insert(0, str(ROOT))``
+   puts the repository root first in the list of places Python searches for
+   modules, so the next cell can run ``from workshop_setup import
+   setup_workshop``.
+
+After this cell, ``ROOT`` is a ``pathlib.Path`` such as
+``/home/user/SUIT_solar_workshops``.
 
 The second cell calls ``setup_workshop`` (see :ref:`analysis-setup`), which
 selects an interactive plotting backend and downloads the data if it is not

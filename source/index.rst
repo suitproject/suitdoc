@@ -121,10 +121,11 @@ or run from the
       flare used in Tutorial 2.
 
    .. grid-item-card:: On-board flare detection
-      :link: https://doi.org/10.1007/s11207-023-02108-7
+      :link: https://link.springer.com/article/10.1007/s11207-024-02277-z
 
-      Varma et al. (2023), *The Solar Ultra-Violet Imaging Telescope (SUIT)
-      Onboard Intelligence for Flare Observations*, Solar Physics 298, 16.
+      Varma et al. (2024), *Correction to: The Solar Ultra-Violet Imaging
+      Telescope (SUIT) Onboard Intelligence for Flare Observations*, Solar
+      Physics 299, 32.
 
 More in the `SUIT publication list <https://suit.iucaa.in/publications>`_.
 Papers using SUIT data must cite Tripathi et al. (2025) and Sarkar et al.
@@ -198,56 +199,56 @@ Filters
 
 .. list-table::
    :header-rows: 1
-   :widths: 15 20 30 35
+   :widths: 20 25 20 35
 
-   * - Filter
-     - Wavelength (Å)
-     - Feature
-     - Type
-   * - NB01
-     - 2140
+   * - Filter name
+     - Central wavelength (nm)
+     - Bandpass (nm)
+     - Remarks
+   * - NB1
+     - 214
+     - 11
      - Continuum
-     - Narrow-band
-   * - NB02
-     - 2767
+   * - NB2
+     - 276.7
+     - 0.4
      - Continuum
-     - Narrow-band
-   * - NB03
-     - 2796
+   * - NB3
+     - 279.6
+     - 0.4
      - Mg II k
-     - Narrow-band
-   * - NB04
-     - 2803
+   * - NB4
+     - 280.3
+     - 0.4
      - Mg II h
-     - Narrow-band
-   * - NB05
-     - 2832
+   * - NB5
+     - 283.2
+     - 0.4
      - Continuum
-     - Narrow-band
-   * - NB06
-     - 3000
+   * - NB6
+     - 300
+     - 1
      - Continuum
-     - Narrow-band
-   * - NB07
-     - 3880
-     - CN band
-     - Narrow-band
-   * - NB08
-     - 3968.5
-     - Ca II H
-     - Narrow-band
-   * - BB01
-     - 2200
-     - Herzberg continuum
-     - Broad-band
-   * - BB02
-     - 2770
-     - Hartley band
-     - Broad-band
-   * - BB03
-     - 3400
-     - Huggins band
-     - Broad-band
+   * - NB7
+     - 388
+     - 1
+     - CN Band
+   * - NB8
+     - 396.85
+     - 0.1
+     - Ca II h
+   * - BB1
+     - 220
+     - 40
+     - Herzberg Continuum
+   * - BB2
+     - 277
+     - 58
+     - Hartley Band
+   * - BB3
+     - 340
+     - 40
+     - Huggins Band
 
 
 Science with SUIT

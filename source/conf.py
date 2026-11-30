@@ -28,3 +28,4 @@ master_doc = 'index'
 html_theme = 'sphinx_book_theme'
 html_static_path = ['_static']
 html_title = 'SUIT Data Guide'
+html_js_files = ['new_tab_links.js']
