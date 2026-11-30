@@ -14,7 +14,7 @@ release = 'V1.0'
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
-extensions = ["myst_parser"]
+extensions = ["myst_parser", "sphinx_design"]
 
 templates_path = ['_templates']
 exclude_patterns = []
@@ -26,3 +26,5 @@ master_doc = 'index'
 
 # html_theme = 'pydata_sphinx_theme'
 html_theme = 'sphinx_book_theme'
+html_static_path = ['_static']
+html_title = 'SUIT Data Guide'
